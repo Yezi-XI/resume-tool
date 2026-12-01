@@ -2586,7 +2586,7 @@ function exportPDF() {
   const mainStyle = document.querySelector('style');
   const baseCss = mainStyle ? mainStyle.textContent : '';
   const w = window.open('', '_blank', 'width=800,height=600');
-  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>简历</title><style>' + baseCss + '\nhtml,body{margin:0;padding:0;background:#fff}\nbody{display:block}\n.pview{margin:0}\n@page{size:A4;margin:0}\n@media print{html,body{margin:0;padding:0;width:210mm}.pview{box-shadow:none!important;transform:none!important;width:210mm;height:297mm;overflow:hidden;padding:15mm 18mm;margin:0}.a4-pagebreak{display:none!important}.psec,.pitem{break-inside:avoid;page-break-inside:avoid}}</style></head><body>');
+  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>简历</title><style>' + baseCss + '\nhtml,body{margin:0;padding:0;background:#fff}\nbody{display:block}\n.pview{margin:0;zoom:1!important;transform:none!important}\n@page{size:A4;margin:0}\n@media print{html,body{margin:0;padding:0;width:210mm}.pview{box-shadow:none!important;transform:none!important;zoom:1!important;width:210mm;height:297mm;overflow:hidden;padding:15mm 18mm;margin:0}.a4-pagebreak{display:none!important}.psec,.pitem{break-inside:avoid;page-break-inside:avoid}}</style></head><body>');
   w.document.body.appendChild(pv.cloneNode(true));
   w.document.close();
   setTimeout(function() { w.print(); }, 300);
