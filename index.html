@@ -2587,7 +2587,25 @@ function exportPDF() {
   const baseCss = mainStyle ? mainStyle.textContent : '';
   const w = window.open('', '_blank', 'width=800,height=600');
   w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>简历</title><style>' + baseCss + '\nhtml,body{margin:0;padding:0;background:#fff}\nbody{display:block}\n.pview{margin:0;zoom:1!important;transform:none!important}\n@page{size:A4;margin:0}\n@media print{html,body{margin:0;padding:0;width:210mm}.pview{box-shadow:none!important;transform:none!important;zoom:1!important;width:210mm;height:297mm;overflow:hidden;padding:15mm 18mm;margin:0}.a4-pagebreak{display:none!important}.psec,.pitem{break-inside:avoid;page-break-inside:avoid}}</style></head><body>');
-  w.document.body.appendChild(pv.cloneNode(true));
+  const clone = pv.cloneNode(true);
+  // 照片自由定位固化：预览缩放(zoom)会放大 mm 定位，导出强制 zoom:1 后视觉位置会漂移。
+  // 这里把照片当前视觉位置换算成 A4(100%) 基准像素写进克隆节点，保证导出位置 === 预览所见。
+  try {
+    const srcPhoto = pv.querySelector('.pshd-r');
+    const dstPhoto = clone.querySelector('.pshd-r');
+    if (srcPhoto && dstPhoto) {
+      const pvRect = pv.getBoundingClientRect();
+      const sr = srcPhoto.getBoundingClientRect();
+      const scale = pv.offsetWidth ? (pvRect.width / pv.offsetWidth) : 1;
+      dstPhoto.style.position = 'absolute';
+      dstPhoto.style.left = ((sr.left - pvRect.left) / scale) + 'px';
+      dstPhoto.style.top = ((sr.top - pvRect.top) / scale) + 'px';
+      dstPhoto.style.right = 'auto';
+      dstPhoto.style.bottom = 'auto';
+      dstPhoto.style.transform = 'none';
+    }
+  } catch (e) {}
+  w.document.body.appendChild(clone);
   w.document.close();
   setTimeout(function() { w.print(); }, 300);
 }
