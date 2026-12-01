@@ -2605,6 +2605,29 @@ function exportPDF() {
       dstPhoto.style.transform = 'none';
     }
   } catch (e) {}
+  // 头部对齐固化：横向布局(infoHorizontal)下姓名/联系方式居中依赖内联 justify-content/padding，
+  // 某些打印路径会丢失导致姓名靠左。把主预览里头部关键计算样式逐项复制到克隆节点并加 !important，
+  // 保证导出 === 预览所见（同时抵抗导出样式表里 @media print 的覆盖）。
+  try {
+    const freeze = [
+      ['.pshd',    ['display','alignItems','justifyContent']],
+      ['.pshd-l',  ['display','flex','flexGrow','flexBasis','paddingLeft','paddingRight','textAlign']],
+      ['.pname-row',['display','justifyContent','alignItems','columnGap','textAlign']],
+      ['.pcontact',['display','justifyContent','alignItems','flexWrap','rowGap','textAlign']],
+      ['.pname-divider',['display','width','marginLeft','marginRight']]
+    ];
+    freeze.forEach(function(pair) {
+      const src = pv.querySelector(pair[0]);
+      const dst = clone.querySelector(pair[0]);
+      if (!src || !dst) return;
+      const cs = getComputedStyle(src);
+      pair[1].forEach(function(prop) {
+        const cssProp = prop.replace(/[A-Z]/g, function(m) { return '-' + m.toLowerCase(); });
+        const val = cs[prop];
+        if (val) { try { dst.style.setProperty(cssProp, val, 'important'); } catch (e2) {} }
+      });
+    });
+  } catch (e) {}
   w.document.body.appendChild(clone);
   w.document.close();
   setTimeout(function() { w.print(); }, 300);
