@@ -114,7 +114,7 @@ input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(
 .pc{flex:1;display:flex;align-items:safe flex-start;justify-content:safe center;overflow:auto;padding:24px;cursor:grab}
 .pc.grabbing{cursor:grabbing;user-select:none}
 
-.pview{position:relative;width:210mm;height:297mm;overflow:hidden;padding:15mm 18mm;background:#fff;font-family:'PingFang SC','Microsoft YaHei',sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.15);display:flex;flex-direction:column}
+.pview{position:relative;width:210mm;height:297mm;overflow:hidden;padding:15mm 18mm;background:#fff;font-family:'PingFang SC','Microsoft YaHei',sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.15);display:flex;flex-direction:column;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pview>*{flex-shrink:0}
 .pview::after{content:'';position:absolute;left:0;right:0;bottom:0;height:15mm;background:#fff;pointer-events:none;z-index:20}
 .pname{font-weight:700}
@@ -156,7 +156,7 @@ input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(
 .style-select{font-size:12px;padding:3px 6px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);color:var(--text)}
 .toggle-btn{padding:3px 12px;font-size:11px;font-weight:600;border-radius:10px;background:var(--bg);color:var(--t3);min-width:44px;text-align:center}
 .toggle-btn.on{background:var(--accent);color:#fff}.style-slider{-webkit-appearance:none;appearance:none;height:6px;background:var(--border);border-radius:3px;outline:none}.style-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}.a4check-overlay{position:fixed;inset:0;background:rgba(0,0,0,.42);display:flex;align-items:center;justify-content:center;z-index:999}.a4check-modal{background:var(--surface);border-radius:12px;width:440px;max-width:92vw;max-height:82vh;overflow:auto;box-shadow:0 12px 44px rgba(0,0,0,.28);animation:a4pop .18s ease}.a4check-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);font-weight:600;font-size:14px}.a4check-close{border:none;background:none;font-size:20px;color:var(--t3);cursor:pointer;line-height:1}.a4check-close:hover{color:var(--text)}.a4check-body{padding:16px 18px}.a4check-status{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:10px 12px;border-radius:8px;margin-bottom:12px}.a4check-status.ok{background:#ecfdf5;color:#047857}.a4check-status.warn{background:var(--ds);color:var(--danger)}.a4check-meta{font-size:13px;color:var(--t2);margin-bottom:10px;line-height:1.7}.a4check-issues{list-style:none;margin:0;padding:0}.a4check-issues li{font-size:13px;color:#8a5a00;padding:7px 10px;border-left:3px solid #f59e0b;background:#fffbeb;border-radius:5px;margin-bottom:6px;line-height:1.55}.a4check-okbox{font-size:13px;color:#047857;padding:7px 10px;border-left:3px solid #10b981;background:#ecfdf5;border-radius:5px;line-height:1.55}@keyframes a4pop{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}
-@page{size:A4;margin:0}@media print{body{background:#fff}.app{display:block}.side,.ptb,.zoom-ctrl{display:none!important}.main{background:#fff;overflow:visible}.pc{padding:0;overflow:visible}.pview{box-shadow:none!important;transform:none!important;zoom:1!important;width:210mm;height:297mm;overflow:hidden;padding:15mm 18mm;margin:0}.psec,.pitem{break-inside:avoid;page-break-inside:avoid}}
+@page{size:A4;margin:0}@media print{body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.app{display:block}.side,.ptb,.zoom-ctrl{display:none!important}.main{background:#fff;overflow:visible}.pc{padding:0;overflow:visible}.pview{box-shadow:none!important;transform:none!important;zoom:1!important;width:210mm;height:297mm;overflow:hidden;padding:15mm 18mm;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.psec,.pitem{break-inside:avoid;page-break-inside:avoid}}
 </style>
 </head>
 <body data-page-node-id="n6x09zf1tcdOpvG4gwHZMj">
@@ -2580,57 +2580,10 @@ document.getElementById('tabs').addEventListener('click', function(e) {
 
 // ── PDF Export ──
 function exportPDF() {
-  const pv = document.getElementById('resume-preview');
-  if (!pv) return;
-  // 复用主页面的完整样式表，保证导出 PDF 与预览 100% 一致
-  const mainStyle = document.querySelector('style');
-  const baseCss = mainStyle ? mainStyle.textContent : '';
-  const w = window.open('', '_blank', 'width=800,height=600');
-  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>简历</title><style>' + baseCss + '\nhtml,body{margin:0;padding:0;background:#fff}\nbody{display:block}\n.pview{margin:0;zoom:1!important;transform:none!important}\n@page{size:A4;margin:0}\n@media print{html,body{margin:0;padding:0;width:210mm}.pview{box-shadow:none!important;transform:none!important;zoom:1!important;width:210mm;height:297mm;overflow:hidden;padding:15mm 18mm;margin:0}.a4-pagebreak{display:none!important}.psec,.pitem{break-inside:avoid;page-break-inside:avoid}}</style></head><body>');
-  const clone = pv.cloneNode(true);
-  // 照片自由定位固化：预览缩放(zoom)会放大 mm 定位，导出强制 zoom:1 后视觉位置会漂移。
-  // 这里把照片当前视觉位置换算成 A4(100%) 基准像素写进克隆节点，保证导出位置 === 预览所见。
-  try {
-    const srcPhoto = pv.querySelector('.pshd-r');
-    const dstPhoto = clone.querySelector('.pshd-r');
-    if (srcPhoto && dstPhoto) {
-      const pvRect = pv.getBoundingClientRect();
-      const sr = srcPhoto.getBoundingClientRect();
-      const scale = pv.offsetWidth ? (pvRect.width / pv.offsetWidth) : 1;
-      dstPhoto.style.position = 'absolute';
-      dstPhoto.style.left = ((sr.left - pvRect.left) / scale) + 'px';
-      dstPhoto.style.top = ((sr.top - pvRect.top) / scale) + 'px';
-      dstPhoto.style.right = 'auto';
-      dstPhoto.style.bottom = 'auto';
-      dstPhoto.style.transform = 'none';
-    }
-  } catch (e) {}
-  // 头部对齐固化：横向布局(infoHorizontal)下姓名/联系方式居中依赖内联 justify-content/padding，
-  // 某些打印路径会丢失导致姓名靠左。把主预览里头部关键计算样式逐项复制到克隆节点并加 !important，
-  // 保证导出 === 预览所见（同时抵抗导出样式表里 @media print 的覆盖）。
-  try {
-    const freeze = [
-      ['.pshd',    ['display','alignItems','justifyContent']],
-      ['.pshd-l',  ['display','flex','flexGrow','flexBasis','paddingLeft','paddingRight','textAlign']],
-      ['.pname-row',['display','justifyContent','alignItems','columnGap','textAlign']],
-      ['.pcontact',['display','justifyContent','alignItems','flexWrap','rowGap','textAlign']],
-      ['.pname-divider',['display','width','marginLeft','marginRight']]
-    ];
-    freeze.forEach(function(pair) {
-      const src = pv.querySelector(pair[0]);
-      const dst = clone.querySelector(pair[0]);
-      if (!src || !dst) return;
-      const cs = getComputedStyle(src);
-      pair[1].forEach(function(prop) {
-        const cssProp = prop.replace(/[A-Z]/g, function(m) { return '-' + m.toLowerCase(); });
-        const val = cs[prop];
-        if (val) { try { dst.style.setProperty(cssProp, val, 'important'); } catch (e2) {} }
-      });
-    });
-  } catch (e) {}
-  w.document.body.appendChild(clone);
-  w.document.close();
-  setTimeout(function() { w.print(); }, 300);
+  // 直接用主页面打印：预览与打印共用同一 DOM、同一套 CSS，所见即所得。
+  // 主页面 @media print 已负责：隐藏工具栏、重置 zoom 为 1、A4 尺寸、强制打印背景色/图片。
+  // 不再克隆到新窗口或固化计算样式——那会在预览缩放(zoom)下读放大后的 px 值，导致导出错位。
+  window.print();
 }
 
 // ── A4 打印检测 ──
